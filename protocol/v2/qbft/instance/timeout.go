@@ -46,8 +46,10 @@ func (i *Instance) UponRoundTimeout(ctx context.Context, logger *zap.Logger) err
 		fields.Height(i.State.Height),
 		zap.String("reason", "timeout"))
 
-	if err := i.Broadcast(logger, roundChange); err != nil {
-		return errors.Wrap(err, "failed to broadcast round change message")
+	if newRound < i.config.GetCutOffRound() {
+		if err := i.Broadcast(logger, roundChange); err != nil {
+			return errors.Wrap(err, "failed to broadcast round change message")
+		}
 	}
 
 	return nil
